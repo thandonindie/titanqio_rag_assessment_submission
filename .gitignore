@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.Python
+.DS_Store
+.env
+.venv/
+venv/
+env/
+.streamlit/secrets.toml
+docs/rendered_design_doc/
+titanqio_rag_assessment_submission.zip

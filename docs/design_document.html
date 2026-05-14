@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>TitanQIO RAG Assistant Design Document</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      color: #111827;
+      line-height: 1.45;
+      margin: 48px;
+    }
+    h1 {
+      color: #0f766e;
+      font-size: 26px;
+      margin-bottom: 4px;
+    }
+    h2 {
+      color: #134e4a;
+      font-size: 17px;
+      margin-top: 24px;
+      border-bottom: 1px solid #d1d5db;
+      padding-bottom: 4px;
+    }
+    p, li {
+      font-size: 11.5pt;
+    }
+    .subtitle {
+      color: #4b5563;
+      margin-top: 0;
+    }
+    .callout {
+      background: #ecfdf5;
+      border-left: 4px solid #0f766e;
+      padding: 10px 14px;
+      margin: 16px 0;
+    }
+    code {
+      background: #f3f4f6;
+      padding: 1px 3px;
+    }
+  </style>
+</head>
+<body>
+  <h1>TitanQIO RAG Assistant</h1>
+  <p class="subtitle">Short design document for the AI Engineer technical assessment</p>
+
+  <div class="callout">
+    <strong>Objective:</strong> Build a natural-language assistant that answers only from the mandatory TitanQIO dataset using retrieval, embeddings, vector search, and grounded generation.
+  </div>
+
+  <h2>Architecture</h2>
+  <p>The pipeline has five stages: dataset ingestion, chunking, embedding, vector retrieval, and grounded answer generation. The dataset is loaded from <code>data/titanqio_dataset.json</code>. Because the supplied records are short and semantically focused, each JSON record is used as one retrievable chunk.</p>
+
+  <h2>Implementation</h2>
+  <ul>
+    <li><strong>Ingestion:</strong> <code>rag/data_loader.py</code> loads the supplied JSON and creates document chunks.</li>
+    <li><strong>Embeddings:</strong> <code>rag/embeddings.py</code> creates deterministic normalized hashed vectors for local execution.</li>
+    <li><strong>Vector search:</strong> <code>rag/vector_store.py</code> ranks chunks with cosine similarity plus lexical overlap for transparent retrieval on a small dataset.</li>
+    <li><strong>Generation:</strong> <code>rag/generator.py</code> answers from retrieved context and includes the source title. If <code>OPENAI_API_KEY</code> is set, it can use the OpenAI Responses API with temperature 0.</li>
+    <li><strong>Interface:</strong> <code>cli.py</code> runs the required demo queries and prints retrieved context before each answer.</li>
+  </ul>
+
+  <h2>Grounding and Hallucination Controls</h2>
+  <p>The assistant retrieves evidence before generating an answer, passes only retrieved context into the generator, cites the source title, and refuses to answer when no sufficiently relevant chunk is found. The included tests validate both the required query retrieval behavior and the refusal path for an out-of-dataset revenue question.</p>
+
+  <h2>Required Query Coverage</h2>
+  <ul>
+    <li>What does TitanQIO specialise in?</li>
+    <li>How does TitanQIO use RAG?</li>
+    <li>What technologies are commonly used?</li>
+    <li>What are the main use cases of TitanQIO systems?</li>
+    <li>Describe a possible business scenario where this system is used.</li>
+  </ul>
+
+  <h2>Trade-offs</h2>
+  <p>The local embedding model is dependency-free and repeatable, which is useful for a short assessment. It is not as semantically powerful as a production neural embedding model. The in-memory vector store is simple and inspectable, but a managed vector database would be needed for enterprise scale.</p>
+
+  <h2>Production Improvements</h2>
+  <p>For production, I would use Azure OpenAI or OpenAI embeddings, a managed vector database, token-aware chunking with overlap, document-level permissions, secrets management, monitoring, retrieval evaluation, hallucination checks, CI, and containerized deployment.</p>
+</body>
+</html>
